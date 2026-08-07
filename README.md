@@ -129,18 +129,6 @@ OIDC — no long-lived npm token exists for this package. Source maps are
 published, so a debugger can step straight from the installed package into this
 source.
 
-## Releasing
-
-Tag it. `v0.2.0` builds, tests, and publishes version 0.2.0:
-
-```bash
-git tag v0.2.0 && git push origin v0.2.0
-```
-
-A published version can never be replaced, only deprecated — hence a tag rather
-than every commit. The tag carries the version, so there is no file to forget to
-bump.
-
 ## Versioning
 
 Pre-1.0 while the reporting contract settles. Breaking changes before 1.0 will
