@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Lets a build be run by hand from the Actions tab, which is also the
+  # quickest way to confirm Actions is enabled at all.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The package.json engines floor and the two versions clients are
+        # actually on. The agent installs into other people's applications, so
+        # "works on my Node" is not good enough.
+        node: ['20.x', '22.x', '24.x']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - run: npm test
+
+      # Packing on every change catches metadata and packaging problems at the
+      # commit that caused them rather than at release.
+      - run: npm pack --dry-run

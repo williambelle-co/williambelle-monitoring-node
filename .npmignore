@@ -1,0 +1,9 @@
+# package.json "files" is the allowlist that actually decides what ships; this
+# is a second line of defence for anything that slips past it.
+src/
+test/
+scripts/
+build/
+.github/
+tsconfig*.json
+*.tgz

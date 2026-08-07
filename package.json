@@ -1,0 +1,59 @@
+{
+  "name": "@williambelle-co/monitoring",
+  "version": "0.1.0",
+  "description": "Reports what only a running process can see — runtime version, environment name, and the package versions actually installed — to a William Belle LLC monitoring endpoint. Read-only and one-way: it exposes no endpoint, accepts no commands, collects no logs or user data, and cannot fail the host application. Requires an application id and signing key issued by William Belle LLC.",
+  "keywords": [
+    "monitoring",
+    "diagnostics",
+    "dependencies",
+    "drift",
+    "observability"
+  ],
+  "homepage": "https://williambelle.co",
+  "bugs": {
+    "url": "https://github.com/williambelle-co/williambelle-monitoring-node/issues",
+    "email": "support@williambelle.co"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/williambelle-co/williambelle-monitoring-node.git"
+  },
+  "license": "MIT",
+  "author": "William Belle LLC",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js",
+      "default": "./dist/esm/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build": "npm run clean && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/finalize-cjs.mjs",
+    "test": "tsc -p tsconfig.test.json && node --test build/test/*.test.js",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "typescript": "^5.7.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

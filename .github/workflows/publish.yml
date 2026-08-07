@@ -1,0 +1,44 @@
+name: Publish
+
+# Releasing is deliberate: a published npm version can never be replaced, only
+# deprecated. Tagging v0.2.0 publishes 0.2.0 — the tag carries the version, so
+# there is no file to forget to bump.
+#
+#   git tag v0.2.0 && git push origin v0.2.0
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  # Required for provenance: the workflow proves its identity to npm with a
+  # short-lived OIDC token instead of a long-lived automation token, so no
+  # publishing secret exists in this repository at all.
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          registry-url: 'https://registry.npmjs.org'
+
+      - run: npm ci
+
+      # The signature scheme is this package's security boundary; a release
+      # that changed it would break every installation at once.
+      - name: Test
+        run: npm test
+
+      - name: Set version from ${{ github.ref_name }}
+        run: npm version --no-git-tag-version --allow-same-version "${GITHUB_REF_NAME#v}"
+
+      - name: Publish
+        # The prepack script builds from a clean dist, so what ships is always
+        # compiled from this commit rather than from whatever was lying around.
+        # access and provenance come from publishConfig in package.json.
+        run: npm publish

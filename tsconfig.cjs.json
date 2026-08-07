@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Node16 module resolution keys off the nearest package.json "type", which
+    // is "module" here. The CommonJS build is forced explicitly, and
+    // scripts/finalize-cjs.mjs drops a {"type":"commonjs"} marker into
+    // dist/cjs so Node reads the emitted .js files as CommonJS.
+    "module": "CommonJS",
+    "moduleResolution": "Node10",
+    "outDir": "dist/cjs",
+    "rootDir": "src"
+  },
+  "include": ["src/**/*.ts"]
+}

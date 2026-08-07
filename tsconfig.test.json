@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "build",
+    "rootDir": ".",
+    "declaration": false,
+    "declarationMap": false,
+    // Tests build fixture trees at run time and assert on partial shapes;
+    // unused-binding pedantry gets in the way more than it helps there.
+    "noUnusedLocals": false,
+    "noUnusedParameters": false
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts"]
+}

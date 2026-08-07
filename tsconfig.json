@@ -1,0 +1,31 @@
+{
+  // Base compiler options only. The three configs that extend this one decide
+  // what gets compiled and where it lands:
+  //   tsconfig.esm.json  -> dist/esm  (published ESM build)
+  //   tsconfig.cjs.json  -> dist/cjs  (published CommonJS build)
+  //   tsconfig.test.json -> build     (src + test, run by node --test)
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "types": ["node"],
+
+    // Consumers see these on hover; the JSDoc carries the constraints that
+    // matter — one-way, read-only, cannot break the host.
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true
+  }
+}
