@@ -12,7 +12,7 @@ That last one matters most. A repository can say a vulnerable package was
 upgraded while production still runs the old version — this is what notices.
 
 This is the Node counterpart of
-[`WilliamBelle.Monitoring`](https://github.com/williambelle-co/williambelle-monitoring)
+[`WilliamBelle.Monitoring`](https://github.com/williambelle-co/williambelle-monitoring-dotnet)
 for .NET. Both speak the same wire protocol, so a mixed estate reports into one
 place.
 
