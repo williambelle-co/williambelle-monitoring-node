@@ -24,7 +24,10 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.x'
+          # Trusted publishing needs npm 11.5.1 or later. Node 22 still ships
+          # npm 10.9, so this has to be 24 — the package itself supports 20,
+          # and CI proves that on every commit.
+          node-version: '24.x'
           registry-url: 'https://registry.npmjs.org'
 
       - run: npm ci
@@ -40,5 +43,7 @@ jobs:
       - name: Publish
         # The prepack script builds from a clean dist, so what ships is always
         # compiled from this commit rather than from whatever was lying around.
-        # access and provenance come from publishConfig in package.json.
-        run: npm publish
+        # --provenance lives here rather than in publishConfig so that a
+        # publish run by hand off CI still works: there is no OIDC issuer to
+        # attest against there, and npm fails rather than quietly skipping it.
+        run: npm publish --provenance
