@@ -9,6 +9,18 @@ on:
   push:
     tags: ['v*']
 
+  # A release path nobody has ever run is a release path nobody knows works.
+  # npm has no --skip-duplicate, so a rehearsal cannot be a no-op the way the
+  # NuGet one is: it has to publish something. It publishes a prerelease, and
+  # the guard below refuses anything else, so a rehearsal can never take a
+  # stable version number or move the "latest" tag that real installs follow.
+  # Worth running after anything that could disturb trusted publishing.
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Prerelease version to publish as a rehearsal, e.g. 0.1.1-rc.0. Must not already exist.'
+        required: true
+
 permissions:
   contents: read
   # Required for provenance: the workflow proves its identity to npm with a
@@ -37,8 +49,45 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: Set version from ${{ github.ref_name }}
-        run: npm version --no-git-tag-version --allow-same-version "${GITHUB_REF_NAME#v}"
+      # The tag carries the version on a real release; a dispatch says it
+      # outright. Read through an environment variable rather than interpolated
+      # into the script, so the input cannot become shell.
+      - name: Resolve version and dist-tag
+        id: release
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            version="$INPUT_VERSION"
+          else
+            version="${GITHUB_REF_NAME#v}"
+          fi
+
+          # Without this, a dispatch would try to publish a version literally
+          # called "main" and fail somewhere less obvious.
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "::error::'$version' is not a version number"
+            exit 1
+          fi
+
+          # npm puts every publish on "latest" unless told otherwise, so a
+          # prerelease would otherwise become what a plain `npm install` gets.
+          case "$version" in
+            *-*) dist_tag=rc ;;
+            *)   dist_tag=latest ;;
+          esac
+
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$dist_tag" != "rc" ]; then
+            echo "::error::A rehearsal must publish a prerelease. '$version' would take a stable version number and move the latest tag."
+            exit 1
+          fi
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "dist_tag=$dist_tag" >> "$GITHUB_OUTPUT"
+          echo "Publishing $version under dist-tag $dist_tag"
+
+      - name: Set version to ${{ steps.release.outputs.version }}
+        run: npm version --no-git-tag-version --allow-same-version "${{ steps.release.outputs.version }}"
 
       - name: Publish
         # The prepack script builds from a clean dist, so what ships is always
@@ -46,4 +95,4 @@ jobs:
         # --provenance lives here rather than in publishConfig so that a
         # publish run by hand off CI still works: there is no OIDC issuer to
         # attest against there, and npm fails rather than quietly skipping it.
-        run: npm publish --provenance
+        run: npm publish --provenance --tag "${{ steps.release.outputs.dist_tag }}"
