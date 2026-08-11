@@ -1,6 +1,6 @@
 {
   "name": "@williambelle-co/monitoring",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Reports what only a running process can see — runtime version, environment name, and the package versions actually installed — to a William Belle LLC monitoring endpoint. Read-only and one-way: it exposes no endpoint, accepts no commands, collects no logs or user data, and cannot fail the host application. Requires an application id and signing key issued by William Belle LLC.",
   "keywords": [
     "monitoring",

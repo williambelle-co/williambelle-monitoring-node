@@ -30,6 +30,7 @@ test("serializes the fields in the order the .NET agent uses", () => {
     "RuntimeVersion",
     "EnvironmentName",
     "Packages",
+    "Ecosystem",
     "CollectedAt",
   ]);
 });
@@ -47,6 +48,14 @@ test("serializes package fields as PascalCase", () => {
   for (const entry of parsed.Packages) {
     assert.deepEqual(Object.keys(entry), ["Name", "Version"]);
   }
+});
+
+test("names the advisory registry the way that registry spells it", () => {
+  const snapshot = collect({ appId: TEST_APP_ID, appRoot: fixtureRoot() });
+
+  // Lower case, because the lookup is case-sensitive: "npm" matches and "NPM"
+  // finds nothing, which would read as an application with nothing wrong.
+  assert.equal(snapshot.Ecosystem, "npm");
 });
 
 test("reports the running Node version", () => {
@@ -116,5 +125,5 @@ test("collects nothing beyond the documented surface", () => {
 
   // The README promises this is the complete data surface. A field added
   // without updating that promise should fail here first.
-  assert.equal(Object.keys(snapshot).length, 5);
+  assert.equal(Object.keys(snapshot).length, 6);
 });

@@ -46,17 +46,27 @@ Every 24 hours by default it collects:
 
 - the Node version it is running on (`Node.js 22.5.1`)
 - the environment name — which catches `development` running in production
-- the name and version of every package installed under `node_modules`
+- the name and version of each package the application depends on at runtime
+- `npm`, naming the advisory registry those packages belong to
 
 It signs that with HMAC-SHA256 and POSTs it. That is the complete data surface.
 
+**Runtime dependencies, not everything in `node_modules`.** A deployment
+installed without `--omit=dev` has its build tooling on disk beside the real
+dependencies, and a published vulnerability in a bundler that never runs in
+production is a false alarm. So the walk finds every package and reports the
+ones reachable from your `dependencies` and `optionalDependencies`, and the
+peers those declare. Where there is no readable `package.json` to work that out
+from, everything found is reported — a missed vulnerability is worse than a
+noisy one.
+
 Two details differ from the .NET agent, both on purpose:
 
-- **Installed, not loaded.** The .NET agent lists loaded assemblies. Node has no
-  cross-format equivalent — `require.cache` is CommonJS-only and misses anything
-  imported lazily — so this reports what is on disk in the deployment. For
-  catching drift that is the stronger signal anyway: it is the difference
-  between what the lockfile claims and what shipped.
+- **On disk, not loaded.** The .NET agent reads the dependency manifest the
+  runtime writes beside the application. Node has no cross-format equivalent of
+  "currently loaded" — `require.cache` is CommonJS-only and misses anything
+  imported lazily — so this reads the tree instead. Both answer the same
+  question: what did this deployment ship with.
 - **`unset` rather than a guessed environment.** `NODE_ENV` is often genuinely
   unset, and reporting a default nobody configured would hide exactly the
   misconfiguration the field exists to catch.
