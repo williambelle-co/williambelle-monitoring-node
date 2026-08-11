@@ -31,8 +31,19 @@ export interface MonitoringSnapshot {
   RuntimeVersion: string;
   /** The environment this process believes it is in. */
   EnvironmentName: string;
-  /** Every package installed in this deployment. */
+  /** The runtime dependencies of this deployment. */
   Packages: PackageInfo[];
+  /**
+   * Which advisory registry {@link Packages} belong to, spelled the way that
+   * registry spells it. Constant per agent.
+   *
+   * Sent rather than left to be inferred. The endpoint can read it out of
+   * {@link RuntimeVersion} instead, and does for agents older than this one,
+   * but that only holds for as long as both agents keep describing themselves
+   * the same way — and the wrong registry either misses a real advisory or
+   * matches an unrelated package that shares a name.
+   */
+  Ecosystem: string;
   /**
    * When the snapshot was taken, ISO-8601. Sent and signed, but the endpoint
    * records its own receive time and ignores this — kept for parity with the
@@ -51,11 +62,14 @@ export interface CollectOptions {
   appRoot?: string;
 }
 
+/** How the advisory database spells this agent's registry. */
+const ECOSYSTEM = "npm";
+
 /**
  * Takes a snapshot of this process and its deployment.
  *
- * Reads only: the Node version, the environment name, and the installed
- * package tree. Nothing here touches the network, and nothing here can be
+ * Reads only: the Node version, the environment name, and the runtime
+ * dependency tree. Nothing here touches the network, and nothing here can be
  * influenced from outside the process.
  */
 export function collect(options: CollectOptions): MonitoringSnapshot {
@@ -67,6 +81,7 @@ export function collect(options: CollectOptions): MonitoringSnapshot {
     RuntimeVersion: `Node.js ${process.versions.node}`,
     EnvironmentName: options.environmentName ?? resolveEnvironmentName(),
     Packages: readInstalledPackages(appRoot),
+    Ecosystem: ECOSYSTEM,
     CollectedAt: new Date().toISOString(),
   };
 }

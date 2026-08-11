@@ -100,6 +100,7 @@ test("the inner payload is PascalCase and complete", async () => {
       "RuntimeVersion",
       "EnvironmentName",
       "Packages",
+      "Ecosystem",
       "CollectedAt",
     ]);
     assert.equal(payload["AppId"], TEST_APP_ID);
